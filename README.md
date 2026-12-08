@@ -66,7 +66,7 @@ The models build up in stages, and each stage answers a sharper question:
 | **1. Raw gaps** | Airline dummies only (Southwest = baseline) | How do the airlines' on-time records compare at face value? | Frontier (+6.1 pp) and JetBlue (+5.0 pp) look worst; Delta looks best |
 | **2. Operating conditions** | Time of day, origin and destination congestion, regional partner, hub, schedule padding, distance, day of week, month | Which conditions make a flight late? | Evening departures +15.7 pp; busy arrival hours +1.0 pp; busy departure hours no effect (p = 0.64) |
 | **3a. Same airport** | Origin-airport fixed effects (363 airports) | Are airlines worse, or do they fly from harder airports? | Removes permanent airport traits: runways, airspace, climate |
-| **3b. Same airport, same day** ⭐ | Origin × date fixed effects (48,280 airport-days) | How do airlines compare on the same day at the same airport? | **Main model.** The rankings change: Alaska +0.6 → +3.4 pp, Allegiant +2.8 → −1.8 pp |
+| **3b. Same airport, same day** | Origin × date fixed effects (48,280 airport-days) | How do airlines compare on the same day at the same airport? | **Main model.** The rankings change: Alaska +0.6 → +3.4 pp, Allegiant +2.8 → −1.8 pp |
 | **4. Resilience** | Airline × busy-hour, airline × evening and airline × regional interactions, on top of 3b | Do some airlines hold up better under pressure? | Airlines differ significantly (Wald χ² = 37.6 and 56.3, both p < 0.001). Southwest has the largest evening penalty |
 | **Robustness** | Late departure, any disruption, meltdown days removed, logit | Do the conclusions depend on modelling choices? | Arrival results hold across all four checks |
 
