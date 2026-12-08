@@ -1,14 +1,27 @@
-# What Makes a U.S. Flight Late? Operating Conditions and Airline Resilience (2025)
+# Is It the Airline or the Schedule? What Makes U.S. Flights Late (2025)
 
-**600,000 domestic flights, 9 airlines, one question: when flights run late, is it the conditions or the airline?**
+**A flight-level econometric study of 600,000 U.S. domestic flights. It separates *how well* airlines operate from *where and when* they choose to fly, and shows that the raw on-time rankings get several airlines wrong.**
+
+`600K flights` · `9 airlines` · `363 airports` · `48,280 airport-day fixed effects` · `4 model stages` · `4 robustness checks` · `R + fixest`
 
 ![Airline rankings change once flights are compared like-for-like](images/raw_vs_adjusted.png)
 
-Reliability is worth real money to an airline. McKinsey's *State of Aviation 2025* reports two things. Airlines with more than 90% of flights on time earn about twice the return on invested capital of airlines below 70%. And U.S. on-time performance has slipped from 81% (2016) to 78% (2024). That is an airline-level finding. It doesn't say **what makes an individual flight late**, or **why some airlines cope better than others**.
+## Headline results
 
-I took the question down to the level of single flights. I used a reproducible sample of 600,000 flights from the U.S. Bureau of Transportation Statistics' 2025 on-time data, 50,000 from each month. I then built a series of econometric models that separate *where and when* an airline flies from *how well* it operates.
+- 🔀 **The rankings flip.** Alaska looks average in the raw data (+0.6 pp vs. Southwest) but is the **second-worst airline** once flights are compared like-for-like (+3.4 pp). Allegiant's gap disappears, and Spirit turns out to be more on time than Southwest.
+- 🌆 **Time of day outweighs every airline difference.** An evening departure is **15.7 pp** more likely to arrive late than a morning one. That is more than **twice the gap between the best and the worst airline**.
+- ✈️ **The Southwest paradox.** Southwest is the airline most likely to *depart* late, yet four other airlines are more likely than it to *arrive* late. Judging airlines on departures alone gets them wrong.
+- 🛬 **Busy arrival hours hurt; busy departure hours don't.** The bottleneck is landing, not taking off, so capacity planning should focus there.
 
-## Key findings
+## Why this is hard, and how I handled it
+
+A raw comparison of on-time rates is misleading, because **airlines choose where and when they fly**. An airline with many evening flights out of crowded airports will look worse even if it runs a tight operation. Storms and air-traffic-control programs also hit every airline at an airport on the same day.
+
+So the core of the analysis compares **flights that left the same airport on the same day** (origin × date fixed effects, 48,280 airport-days). It then tests whether each airline holds up differently under pressure, using airline × condition interactions and joint Wald tests. Every result is checked against four alternative specifications.
+
+**Why it matters:** McKinsey's *State of Aviation 2025* finds that airlines with more than 90% of flights on time earn about **twice the return on invested capital** of those below 70%. Meanwhile, U.S. on-time performance has slipped from 81% to 78% since 2016. That finding is at the airline level. This project takes the question down to single flights: *which conditions make a flight late, and which airlines cope best?*
+
+## Key findings in detail
 
 **1. Time of day matters more than anything else.** Delays build up through the day: 9% of 5 am departures arrive late, against 32% at 7 pm. The comparison that settles it is between flights leaving **the same airport on the same day**. Even there, an evening departure is **15.7 percentage points** more likely to arrive late than a morning one. That is more than twice the largest gap between any two airlines.
 
@@ -42,21 +55,29 @@ I took the question down to the level of single flights. I used a reproducible s
 - **Airports and regulators:** focus capacity and slot decisions on **peak arrival** hours, not departures.
 - **Investors and analysts:** compare airlines at the same airports and times. Raw on-time rankings reward airlines that fly easier schedules.
 
-## Methods
+## The models
 
-| Step | Method |
-|---|---|
-| Sampling | Reproducible random sample of 50,000 flights from each month of 2025 (`set.seed`) |
-| Cleaning | Duplicate removal, date parsing, impossible and extreme records removed (e.g. a 147-mile flight scheduled at 1 minute) |
-| Features | Airport congestion (hours above the airport's 75th-percentile hour), hub status (40%+ of departures), regional partner flag, schedule padding against the route median |
-| Model 1–2 | Linear probability models, standard errors clustered by origin airport |
-| Model 3a / 3b | Origin-airport and **origin × date** fixed effects (48,000+ airport-days), using `fixest` |
-| Model 4 | Airline × condition interactions, joint Wald tests, total effects with delta-method standard errors |
-| Robustness | Alternative outcomes, meltdown days removed, logit with average marginal effects |
+The outcome is whether a flight arrived **15+ minutes late**. Every model is a **linear probability model**, so each coefficient reads directly as a change in the probability of arriving late, in percentage points. Standard errors are **clustered by origin airport**, because flights leaving the same airport share the same weather and air-traffic-control problems.
 
-**Why fixed effects?** Airlines choose where and when they fly, so a raw comparison mixes how well an airline operates with how hard its schedule is.
-- **Origin-airport fixed effects** remove permanent differences between airports: runways, airspace, climate.
-- **Origin × date fixed effects** go further and compare only flights that left the same airport on the same day. That removes storms, air-traffic-control programs and outages that hit every airline there.
+The models build up in stages, and each stage answers a sharper question:
+
+| Model | What it adds | Question it answers | What it found |
+|---|---|---|---|
+| **1. Raw gaps** | Airline dummies only (Southwest = baseline) | How do the airlines' on-time records compare at face value? | Frontier (+6.1 pp) and JetBlue (+5.0 pp) look worst; Delta looks best |
+| **2. Operating conditions** | Time of day, origin and destination congestion, regional partner, hub, schedule padding, distance, day of week, month | Which conditions make a flight late? | Evening departures +15.7 pp; busy arrival hours +1.0 pp; busy departure hours no effect (p = 0.64) |
+| **3a. Same airport** | Origin-airport fixed effects (363 airports) | Are airlines worse, or do they fly from harder airports? | Removes permanent airport traits: runways, airspace, climate |
+| **3b. Same airport, same day** ⭐ | Origin × date fixed effects (48,280 airport-days) | How do airlines compare on the same day at the same airport? | **Main model.** The rankings change: Alaska +0.6 → +3.4 pp, Allegiant +2.8 → −1.8 pp |
+| **4. Resilience** | Airline × busy-hour, airline × evening and airline × regional interactions, on top of 3b | Do some airlines hold up better under pressure? | Airlines differ significantly (Wald χ² = 37.6 and 56.3, both p < 0.001). Southwest has the largest evening penalty |
+| **Robustness** | Late departure, any disruption, meltdown days removed, logit | Do the conclusions depend on modelling choices? | Arrival results hold across all four checks |
+
+**Statistical tests used:** chi-squared test of airline differences, cluster-robust t-tests, joint Wald tests on groups of interaction terms, a test of equal regional effects for United and Delta (p = 0.07), and delta-method standard errors for each airline's total effect (main effect + interaction).
+
+**Feature engineering:**
+- **Congestion:** an hour counts as busy if the airport schedules more flights in it than in its 75th-percentile hour, counted over the whole year.
+- **Hub:** the airline runs 40% or more of the departures at that airport.
+- **Regional partner:** the flight is operated by SkyWest, Envoy, Endeavor or another regional on behalf of American, Delta, United or Alaska.
+- **Schedule padding:** the scheduled flight time minus the route's median scheduled time.
+- No two regressors correlate above 0.41, so multicollinearity is not a concern.
 
 ### Limitations
 - These are associations, not causal effects. Airlines choose their schedules, and they may add padding to flights they expect to run late.
@@ -100,7 +121,3 @@ The cleaned sample is included, so the analysis runs straight away. To rebuild t
 
 - Bureau of Transportation Statistics (2026). *Marketing Carrier On-Time Performance (Beginning January 2018)*, January–December 2025. U.S. Department of Transportation. Public domain.
 - McKinsey & Company (2025). *The State of Aviation 2025*.
-
-## About this project
-
-This is a personal project. I built every part of it: the sampling and cleaning, the feature engineering, the four model stages, the robustness checks, the charts and the write-up. I wanted to go beyond the usual "which airline is most on time" ranking and ask a harder question: how much of an airline's delay record comes from its operations, and how much from where and when it chooses to fly?
