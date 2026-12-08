@@ -113,7 +113,7 @@ knitr::knit("flight_delays.Rmd", "flight_delays.md")   # about 1 minute
 ```
 
 The cleaned sample is included, so the analysis runs straight away. To rebuild the sample from scratch:
-1. Download the 12 monthly files of **Marketing Carrier On-Time Performance (Beginning January 2018)** for 2025 from [BTS TranStats](https://www.transtats.bts.gov/), keeping all 45 fields.
+1. Download the 12 monthly files of **Marketing Carrier On-Time Performance (Beginning January)** for 2025 from [BTS TranStats](https://www.transtats.bts.gov/), keeping all 45 fields.
 2. Save them in `data/raw/` as `T_ONTIME_MARKETING_2025_<Month>.csv`. The script lists the exact names it expects.
 3. Run `Rscript R/01_sample_and_clean.R` from the repository root.
 
